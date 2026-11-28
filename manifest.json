@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "FB Auto Like - Theo link (Ollama)",
+  "version": "2.2.4",
+  "description": "Dán danh sách link bài Facebook, extension chạy ngay trên tab Facebook đang mở, lần lượt chuyển sang từng link và like (tuỳ chọn bình luận bằng Ollama local), có khoảng nghỉ giữa các link.",
+  "permissions": ["storage", "tabs", "alarms", "scripting"],
+  "host_permissions": [
+    "https://www.facebook.com/*",
+    "https://web.facebook.com/*",
+    "http://localhost:11434/*",
+    "http://127.0.0.1:11434/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.facebook.com/*", "https://web.facebook.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "FB Auto Like - Theo link" }
+}
