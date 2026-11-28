@@ -44,16 +44,8 @@ let fbTabId = null;
 async function detectTab() {
   const [active] = await chrome.tabs.query({ active: true, currentWindow: true });
   const r = await chrome.runtime.sendMessage({ type: "findTab", tabId: active && active.id });
-  const box = $("tabInfo");
-  if (r && r.ok) {
-    fbTabId = r.id;
-    box.textContent = "🟦 Sẽ chạy trên tab: " + (r.title || r.url).slice(0, 60);
-    box.style.background = "#e7f3ff";
-  } else {
-    fbTabId = null;
-    box.textContent = "⚠️ Không thấy tab Facebook nào đang mở — hãy mở facebook.com (đã đăng nhập) rồi mở lại popup.";
-    box.style.background = "#fff4e5";
-  }
+  fbTabId = r && r.ok ? r.id : null;
+  if (!fbTabId) $("status").textContent = "⚠️ Không thấy tab Facebook nào đang mở.";
 }
 
 $("start").onclick = async () => {

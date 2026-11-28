@@ -5,7 +5,7 @@
 <style>
   :root { --blue:#1877f2; --blue-d:#1565d8; --bg:#f0f2f5; --line:#e4e6eb; --text:#1c1e21; --mute:#65676b; }
   * { box-sizing: border-box; }
-  body { width: 400px; margin: 0; padding: 0; font: 13px/1.4 system-ui, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); }
+  html { overflow-y: auto; } body { width: 400px; max-width: 100%; margin: 0; padding: 0; font: 13px/1.4 system-ui, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); }
   header { background: linear-gradient(135deg, #1877f2, #0a58d6); color: #fff; padding: 12px 14px; }
   header h1 { font-size: 15px; margin: 0; font-weight: 700; letter-spacing: .2px; }
   #tabInfo { margin-top: 6px; font-size: 12px; padding: 5px 9px; border-radius: 8px; background: rgba(255,255,255,.18) !important; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -43,7 +43,6 @@
 <body>
   <header>
     <h1>👍 FB Auto Like</h1>
-    <div id="tabInfo">Đang tìm tab Facebook…</div>
   </header>
 
   <main>

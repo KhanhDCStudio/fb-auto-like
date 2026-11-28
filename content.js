@@ -168,6 +168,109 @@
     return { account, login: false };
   }
 
+
+  // ================= Nút nổi + bảng điều khiển (chỉ ở khung chính của trang) =================
+  function initFab() {
+    if (window !== window.top || document.getElementById("fal-host")) return;
+    const SIZE = 52, M = 16, PW = 400;
+    const host = document.createElement("div");
+    host.id = "fal-host";
+    host.style.cssText = "all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none;";
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = `
+      <style>
+        .fab{position:fixed;width:${SIZE}px;height:${SIZE}px;border-radius:50%;border:0;cursor:grab;pointer-events:auto;
+          background:linear-gradient(135deg,#2d88ff,#0a58d6);color:#fff;font:700 22px system-ui;display:flex;align-items:center;justify-content:center;
+          box-shadow:0 6px 18px rgba(24,119,242,.45),0 2px 6px rgba(0,0,0,.25);transition:left .28s cubic-bezier(.2,.9,.3,1.2),top .28s cubic-bezier(.2,.9,.3,1.2),transform .15s,box-shadow .15s;user-select:none;touch-action:none}
+        .fab:hover{transform:scale(1.08)} .fab.drag{cursor:grabbing;transition:none;transform:scale(1.12);box-shadow:0 10px 26px rgba(24,119,242,.55)}
+        .fab.run::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid rgba(255,255,255,.0);border-top-color:#7fe3a4;animation:sp 1s linear infinite}
+        @keyframes sp{to{transform:rotate(360deg)}}
+        .panel{position:fixed;width:${PW}px;border-radius:16px;overflow:hidden;background:#f0f2f5;pointer-events:none;opacity:0;transform:scale(.8);
+          transition:opacity .2s ease,transform .25s cubic-bezier(.2,.9,.3,1.15);box-shadow:0 16px 48px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08)}
+        .panel.open{opacity:1;transform:scale(1);pointer-events:auto}
+        iframe{width:100%;height:100%;border:0;display:block;background:#f0f2f5}
+      </style>
+      <div class="panel"></div>
+      <button class="fab" title="FB Auto Like">👍</button>`;
+    const fab = root.querySelector(".fab"), panel = root.querySelector(".panel");
+    document.documentElement.appendChild(host);
+
+    // Vị trí: dính vào 1 mép (l/r/t/b), trượt tự do dọc theo mép đó (t = tỉ lệ 0..1)
+    let pos = { edge: "r", t: 1 };
+    try { const p = JSON.parse(localStorage.getItem("fal_pos")); if (p && "lrtb".includes(p.edge)) pos = p; } catch {}
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const xy = () => {
+      const maxX = innerWidth - SIZE, maxY = innerHeight - SIZE;
+      if (pos.edge === "l") return { x: 0, y: clamp(pos.t * maxY, M, maxY - M) };
+      if (pos.edge === "r") return { x: maxX, y: clamp(pos.t * maxY, M, maxY - M) };
+      if (pos.edge === "t") return { x: clamp(pos.t * maxX, M, maxX - M), y: 0 };
+      return { x: clamp(pos.t * maxX, M, maxX - M), y: maxY };
+    };
+    const place = () => { const p = xy(); fab.style.left = p.x + "px"; fab.style.top = p.y + "px"; };
+    function layoutPanel() {
+      const p = xy(), h = Math.min(640, innerHeight - 2 * M);
+      let x, y;
+      if (pos.edge === "l" || pos.edge === "r") {
+        x = pos.edge === "r" ? p.x - PW - 10 : p.x + SIZE + 10;
+        y = clamp(p.y + SIZE / 2 - h / 2, M, innerHeight - h - M);
+      } else {
+        x = clamp(p.x + SIZE / 2 - PW / 2, M, innerWidth - PW - M);
+        y = pos.edge === "b" ? p.y - h - 10 : p.y + SIZE + 10;
+        y = clamp(y, M, innerHeight - h - M);
+      }
+      x = clamp(x, M, innerWidth - PW - M);
+      panel.style.height = h + "px";
+      panel.style.left = x + "px"; panel.style.top = y + "px";
+      panel.style.transformOrigin = `${p.x + SIZE / 2 - x}px ${p.y + SIZE / 2 - y}px`;
+    }
+    let open = localStorage.getItem("fal_open") === "1";
+    function setOpen(v) {
+      open = v; localStorage.setItem("fal_open", v ? "1" : "0");
+      if (v) {
+        layoutPanel();
+        if (!panel.firstChild) { const f = document.createElement("iframe"); f.src = chrome.runtime.getURL("popup.html"); panel.appendChild(f); }
+      }
+      panel.classList.toggle("open", v);
+    }
+    place(); layoutPanel();
+    if (open) requestAnimationFrame(() => setOpen(true));
+    addEventListener("resize", () => { place(); layoutPanel(); });
+
+    // kéo thả tự do; thả ra thì hít vào MÉP gần nhất (giữ nguyên vị trí dọc theo mép); bấm (không kéo) thì mở/đóng bảng
+    let sx, sy, ox, oy, moved = false, down = false;
+    fab.addEventListener("pointerdown", e => {
+      down = true; moved = false; sx = e.clientX; sy = e.clientY;
+      const r = fab.getBoundingClientRect(); ox = r.left; oy = r.top;
+      fab.setPointerCapture(e.pointerId);
+    });
+    fab.addEventListener("pointermove", e => {
+      if (!down) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) < 5) return;
+      if (!moved) { moved = true; fab.classList.add("drag"); panel.classList.remove("open"); }
+      fab.style.left = clamp(ox + dx, 0, innerWidth - SIZE) + "px";
+      fab.style.top = clamp(oy + dy, 0, innerHeight - SIZE) + "px";
+    });
+    fab.addEventListener("pointerup", () => {
+      if (!down) return; down = false;
+      fab.classList.remove("drag");
+      if (moved) {
+        const r = fab.getBoundingClientRect();
+        const d = { l: r.left, r: innerWidth - r.right, t: r.top, b: innerHeight - r.bottom };
+        const edge = Object.keys(d).reduce((a, k) => (d[k] < d[a] ? k : a), "l");
+        const maxX = innerWidth - SIZE, maxY = innerHeight - SIZE;
+        pos = { edge, t: (edge === "l" || edge === "r") ? r.top / maxY : r.left / maxX };
+        localStorage.setItem("fal_pos", JSON.stringify(pos));
+        place(); layoutPanel();
+        if (open) setTimeout(() => panel.classList.add("open"), 150);
+      } else setOpen(!open);
+    });
+    // vòng xoay quanh nút khi đang chạy
+    const sync = async () => { try { const { job } = await chrome.storage.local.get("job"); fab.classList.toggle("run", !!(job && job.running)); } catch {} };
+    sync(); chrome.storage.onChanged.addListener(sync);
+  }
+  initFab();
+
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg.type === "whoami") {
       whoami().then(sendResponse, () => sendResponse({ account: "", login: false }));

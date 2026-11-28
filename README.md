@@ -1,5 +1,7 @@
 # FB Auto Like — chạy theo link (Chrome extension)
 
+<p align="center"><img src="docs/screenshot.png" width="340" alt="FB Auto Like"></p>
+
 Dán danh sách link bài Facebook, bấm chạy: extension chạy **ngay trên tab Facebook bạn đang mở** (không mở tab mới), lần lượt chuyển tab đó sang từng link, like bài, nghỉ, rồi sang link kế tiếp.
 Tuỳ chọn: bình luận do Ollama (chạy trên máy bạn) viết.
 
@@ -9,6 +11,7 @@ Tuỳ chọn: bình luận do Ollama (chạy trên máy bạn) viết.
 3. Mở **một tab facebook.com đã đăng nhập** đúng tài khoản muốn dùng.
 
 ## Dùng
+Trên trang Facebook có **nút 👍 nổi** (mặc định góc dưới phải). Kéo thả đặt ở bất kỳ vị trí nào dọc theo mép khung web (thả ra tự hít vào mép gần nhất), bấm để mở/đóng bảng điều khiển; nút xoay khi đang chạy. Bấm icon extension trên thanh Chrome vẫn mở được popup như cũ.
 0. Đứng ở tab Facebook đó rồi bấm icon extension. Đầu popup ghi "🟦 Sẽ chạy trên tab: …": extension tự nhận tab Facebook đang xem (không có thì lấy tab Facebook khác đang mở; không có tab nào thì báo, không tự mở tab mới).
    - Trong lúc chạy tab đó bị dùng để chuyển qua các link, nên đừng thao tác trên chính tab đó. Bạn vẫn làm việc ở tab/cửa sổ khác bình thường (nên để tab Facebook trong một cửa sổ riêng cho ổn định).
    - Đóng tab đó giữa chừng thì extension dừng. Xong hoặc bấm Dừng thì tab được đưa về trang bạn đang xem trước khi chạy (bỏ tick "Xong thì đưa tab về…" nếu không muốn).
