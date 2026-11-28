@@ -301,9 +301,13 @@ async function runLoop() {
       const myRun = job.runId;
       let doCmt = false;
       if (job.doComment) {
-        const roll = Math.random() * 100;
-        doCmt = roll < job.commentPct;
-        if (!doCmt) await log(`🎲 Link này không bình luận (tỉ lệ ${job.commentPct}%)`);
+        // random nhưng tự cân bằng: nếu đang bình luận nhiều/ít hơn tỉ lệ thì xác suất link này được điều chỉnh bù lại
+        const base = job.commentPct / 100, seen = job.cmtSeen || 0, done = job.cmtDone || 0;
+        const p = Math.min(1, Math.max(0, base + (base * seen - done) * 0.6));
+        doCmt = Math.random() < p;
+        job.cmtSeen = seen + 1; job.cmtDone = done + (doCmt ? 1 : 0);
+        await setJob(job);
+        await log(doCmt ? `🎲 Link này bình luận (đã ${job.cmtDone}/${job.cmtSeen}, tỉ lệ ${job.commentPct}%)` : `🎲 Link này không bình luận (đã ${job.cmtDone}/${job.cmtSeen}, tỉ lệ ${job.commentPct}%)`);
       }
       const res = await askTab(job.tabId, {
         type: "likeLink", doLike: job.doLike, doComment: doCmt, first: job.idx === 0,
